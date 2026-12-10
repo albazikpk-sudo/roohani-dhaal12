@@ -1,4 +1,3 @@
-
 (function(){
 'use strict';
 
@@ -280,6 +279,8 @@ function listItems(ids,ctx){
   return ids.map(function(id,i){
     var d=BYID[id];
 
+    if(!d) return '';
+
     return '<button class="list-item" data-go="#/dua/'+
       id+'/'+ctx+'"><span class="num">'+
       (i+1)+'</span><span>'+
@@ -290,12 +291,14 @@ function listItems(ids,ctx){
   }).join('');
 }
 
+/* ---------- home ---------- */
+
 function home(){
   setTitle('روحانی ڈھال',false);
 
   var tiles=CATS.map(function(c){
     return '<button class="tile" data-go="#/cat/'+
-      c.id+'"><span class="ic">'+
+      encodeURIComponent(c.id)+'"><span class="ic">'+
       c.icon+'</span>'+
       esc(c.name)+
       '<small>'+c.ids.length+' دعائیں</small></button>';
@@ -303,10 +306,9 @@ function home(){
 
   $view.innerHTML=
     '<section class="hero">'+
-    '<svg class="logo" viewBox="0 0 120 140">'+
-    '<path d="M60 6 L108 24 V70 C108 100 86 123 60 134 C34 123 12 100 12 70 V24 Z" fill="#0b5d3b" stroke="#e6c872" stroke-width="5"/>'+
-    '<path d="M72 38 A26 26 0 1 0 72 92 A20 20 0 1 1 72 38 Z" fill="#e6c872"/>'+
-    '</svg>'+
+
+    '<img class="logo" src="img/logo.png" alt="روحانی ڈھال" loading="eager">'+
+
     '<h1>روحانی ڈھال</h1>'+
     '<p>مؤلف مفتی محمد سہیل البازی</p>'+
     '</section>'+
@@ -342,6 +344,8 @@ function home(){
   });
 }
 
+/* ---------- category ---------- */
+
 function catView(id){
   var ids,name;
 
@@ -364,6 +368,8 @@ function catView(id){
   $view.innerHTML=listItems(ids,id);
 }
 
+/* ---------- search ---------- */
+
 function searchView(q){
   setTitle('تلاش',true);
 
@@ -382,11 +388,13 @@ function searchView(q){
 
   q2.addEventListener('keydown',function(e){
     if(e.key==='Enter' && q2.value.trim()){
-      location.replace('#/search/'+
-        encodeURIComponent(q2.value.trim()));
+      location.hash='#/search/'+
+        encodeURIComponent(q2.value.trim());
     }
   });
 }
+
+/* ---------- favourites ---------- */
 
 function favsView(){
   setTitle('پسندیدہ دعائیں',true);
@@ -396,10 +404,17 @@ function favsView(){
     '<div class="empty">ابھی کوئی پسندیدہ دعا محفوظ نہیں۔<br>کسی دعا کی اسکرین پر «پسندیدہ میں شامل کریں» دبائیں۔</div>';
 }
 
+/* ---------- daily adhkar ---------- */
+
 function dailyIds(){
+  var morning=CATBY.morning,
+      evening=CATBY.evening;
+
+  if(!morning || !evening) return [];
+
   var s={},out=[];
 
-  CATBY.morning.ids.concat(CATBY.evening.ids).forEach(function(i){
+  morning.ids.concat(evening.ids).forEach(function(i){
     if(!s[i]){
       s[i]=1;
       out.push(i);
@@ -412,8 +427,17 @@ function dailyIds(){
 function dailyView(){
   setTitle('آج کے اذکار',true);
 
-  var m=CATBY.morning.ids,
-      e=CATBY.evening.ids,
+  var morning=CATBY.morning,
+      evening=CATBY.evening;
+
+  if(!morning || !evening){
+    $view.innerHTML=
+      '<div class="empty">صبح اور شام کے اذکار کی کیٹیگری دستیاب نہیں۔</div>';
+    return;
+  }
+
+  var m=morning.ids,
+      e=evening.ids,
       rd=readToday(),
       all=dailyIds();
 
@@ -424,7 +448,7 @@ function dailyView(){
   $view.innerHTML=
     '<p>آج مکمل: <b>'+n+' / '+all.length+'</b></p>'+
     '<div class="progress"><i style="width:'+
-    Math.round(100*n/all.length)+'%"></i></div>'+
+    (all.length?Math.round(100*n/all.length):0)+'%"></i></div>'+
     '<h3 class="section-title">صبح کے اذکار</h3>'+
     listItems(m,'daily')+
     '<h3 class="section-title">شام کے اذکار</h3>'+
@@ -436,6 +460,8 @@ function dailyView(){
     dailyView();
   };
 }
+
+/* ---------- dua navigation ---------- */
 
 function ctxIds(ctx){
   if(ctx==='favs') return favs.slice();
@@ -453,6 +479,8 @@ function ctxIds(ctx){
 
   return DUAS.map(function(d){return d.id;});
 }
+
+/* ---------- single dua ---------- */
 
 function duaView(id,ctx){
   var d=BYID[id];
@@ -554,16 +582,18 @@ function duaView(id,ctx){
 
   if(next){
     document.getElementById('bNext').onclick=function(){
-      location.replace('#/dua/'+next+'/'+ctx);
+      location.hash='#/dua/'+next+'/'+ctx;
     };
   }
 
   if(prev){
     document.getElementById('bPrev').onclick=function(){
-      location.replace('#/dua/'+prev+'/'+ctx);
+      location.hash='#/dua/'+prev+'/'+ctx;
     };
   }
 }
+
+/* ---------- settings ---------- */
 
 function settingsView(){
   setTitle('ترتیبات',true);
@@ -617,6 +647,8 @@ function settingsView(){
   };
 }
 
+/* ---------- about ---------- */
+
 function aboutView(){
   setTitle('تعارف',true);
 
@@ -645,7 +677,7 @@ function route(){
   window.scrollTo(0,0);
 
   if(kind==='home') home();
-  else if(kind==='cat') catView(p[1]);
+  else if(kind==='cat') catView(decodeURIComponent(p[1]||''));
   else if(kind==='dua') duaView(+p[1],p.slice(2).join('/'));
   else if(kind==='search') searchView(decodeURIComponent(p[1]||''));
   else if(kind==='favs') favsView();
@@ -685,6 +717,8 @@ window.__rdBack=function(){
   history.back();
   return true;
 };
+
+/* ---------- start app ---------- */
 
 route();
 
