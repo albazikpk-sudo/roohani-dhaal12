@@ -309,8 +309,6 @@ function home(){
 
     '<img class="logo" src="img/logo.png" alt="روحانی ڈھال" loading="eager">'+
 
-    '<h1>روحانی ڈھال</h1>'+
-    '<p>مؤلف مفتی محمد سہیل البازی</p>'+
     '</section>'+
 
     '<input id="q" class="searchbar" type="search" placeholder="🔍 دعا تلاش کریں (عنوان، عربی، اردو، موضوع، حوالہ)" enterkeyhint="search">'+

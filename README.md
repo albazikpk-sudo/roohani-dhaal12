@@ -35,3 +35,6 @@ Android Studio میں `android/` فولڈر کھولیں (Gradle wrapper پہل�
 ## اس ورژن کی حدود (ایمانداری سے)
 - APK/AAB اس ماحول میں **نہیں بنے** (Android SDK اور Google Maven تک رسائی نہیں)۔ GitHub Actions workflow لکھا گیا مگر **ابھی چلا کر جانچا نہیں گیا**۔ تفصیل `docs/TESTING_REPORT.md` میں۔
 - دعاؤں کا متن/ترجمہ/حوالے مؤلف کے دیے ہوئے ہیں، بلا تبدیلی شامل ہیں؛ Claude نے ان کی حدیثی تصدیق نہیں کی۔
+
+## Brand consistency update
+All app-facing brand assets now use the approved `www/img/logo.png`: splash screen, home screen, Android launcher icons, adaptive launcher icon, and Play Store icon. The WebView cache is disabled/cleared at startup so older HTML/CSS/JS assets cannot remain visible after an app update. Do not regenerate icons from any retired shield artwork; `tools/make_icons.py` now derives every icon from `www/img/logo.png`.
